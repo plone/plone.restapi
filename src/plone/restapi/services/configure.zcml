@@ -28,6 +28,7 @@
   <include package=".history" />
   <include package=".inherit" />
   <include package=".linkintegrity" />
+  <include package=".localroles" />
   <include package=".locking" />
   <include package=".navroot" />
   <include package=".principals" />
