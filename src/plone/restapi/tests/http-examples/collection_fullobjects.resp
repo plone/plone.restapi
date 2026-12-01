@@ -15,6 +15,9 @@ Content-Type: application/json
         "contextnavigation": {
             "@id": "http://localhost:55001/plone/collection/@contextnavigation"
         },
+        "localroles": {
+            "@id": "http://localhost:55001/plone/collection/@localroles"
+        },
         "navigation": {
             "@id": "http://localhost:55001/plone/collection/@navigation"
         },
@@ -76,6 +79,9 @@ Content-Type: application/json
                 },
                 "contextnavigation": {
                     "@id": "http://localhost:55001/plone/front-page/@contextnavigation"
+                },
+                "localroles": {
+                    "@id": "http://localhost:55001/plone/front-page/@localroles"
                 },
                 "navigation": {
                     "@id": "http://localhost:55001/plone/front-page/@navigation"
@@ -153,6 +159,9 @@ Content-Type: application/json
                 "contextnavigation": {
                     "@id": "http://localhost:55001/plone/doc1/@contextnavigation"
                 },
+                "localroles": {
+                    "@id": "http://localhost:55001/plone/doc1/@localroles"
+                },
                 "navigation": {
                     "@id": "http://localhost:55001/plone/doc1/@navigation"
                 },
@@ -224,6 +233,9 @@ Content-Type: application/json
                 },
                 "contextnavigation": {
                     "@id": "http://localhost:55001/plone/doc2/@contextnavigation"
+                },
+                "localroles": {
+                    "@id": "http://localhost:55001/plone/doc2/@localroles"
                 },
                 "navigation": {
                     "@id": "http://localhost:55001/plone/doc2/@navigation"

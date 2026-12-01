@@ -18,6 +18,9 @@ Content-Type: application/json
                 "contextnavigation": {
                     "@id": "http://localhost:55001/plone/doc1/@contextnavigation"
                 },
+                "localroles": {
+                    "@id": "http://localhost:55001/plone/doc1/@localroles"
+                },
                 "navigation": {
                     "@id": "http://localhost:55001/plone/doc1/@navigation"
                 },

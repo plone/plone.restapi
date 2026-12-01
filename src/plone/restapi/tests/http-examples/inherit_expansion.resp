@@ -25,6 +25,9 @@ Content-Type: application/json
                 }
             }
         },
+        "localroles": {
+            "@id": "http://localhost:55001/plone/document/@localroles"
+        },
         "navigation": {
             "@id": "http://localhost:55001/plone/document/@navigation"
         },
