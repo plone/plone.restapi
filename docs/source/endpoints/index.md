@@ -33,6 +33,7 @@ groups
 history
 inherit
 linkintegrity
+localroles
 locking
 login
 navigation
