@@ -23,7 +23,7 @@ class Localroles:
             return result
 
         user = portal_membership.getAuthenticatedMember()
-        result["localroles"] = user.getRolesInContext(self.context)
+        result["localroles"] = sorted(user.getRolesInContext(self.context))
         return result
 
 

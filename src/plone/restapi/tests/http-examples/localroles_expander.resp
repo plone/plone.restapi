@@ -16,9 +16,9 @@ Content-Type: application/json
             "@id": "http://localhost:55001/plone/front-page/@contextnavigation"
         },
         "localroles": [
-            "Owner",
             "Authenticated",
-            "Manager"
+            "Manager",
+            "Owner"
         ],
         "navigation": {
             "@id": "http://localhost:55001/plone/front-page/@navigation"
