@@ -1,0 +1,1 @@
+Index the words of a block's `searchableText` when it holds HTML: tags and attributes are not indexed, a block element or a line break separates words, and other elements join the text around them. @djay
