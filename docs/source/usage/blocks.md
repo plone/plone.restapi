@@ -175,7 +175,7 @@ The generic block transformers enable us to create **smart block fields**, which
 For example, any internal link stored as `url` or `href` in a block value is converted (and stored) as a `resolveuid`-based URL, then resolved back to a full URL on block serialization.
 
 Another **smart field** is the `searchableText` field in a block value.
-It needs to be a plain text value, and it will be used in the `SearchableText` value for the context item.
+It is plain text or HTML, and it will be used in the `SearchableText` value for the context item.
 
 If you need to store "subblocks" in a block value, you should use the `blocks` smart field (or `data.blocks`).
 Doing so integrates those blocks with the transformers.
@@ -205,6 +205,12 @@ The block provides the data to be indexed in its `searchableText` attribute:
 ```
 
 This is the preferred solution.
+
+`searchableText` may also be HTML, for example to mark where each piece of text comes from so that the same value can be translated.
+Its words are indexed, not its tags or attributes.
+A block element, such as `<p>` or `<li>`, or a line break `<br>` separates words.
+Any other element joins the text around it, so a bold syllable or a link stays inside its word: `un<strong>believ</strong>able` is indexed as `unbelievable`.
+Plain text, with no markup, is indexed as it is.
 
 
 ### Server side solution
