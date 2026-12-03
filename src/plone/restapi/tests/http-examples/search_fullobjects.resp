@@ -27,6 +27,9 @@ Content-Type: application/json
                 "types": {
                     "@id": "http://localhost:55001/plone/doc1/@types"
                 },
+                "userroles": {
+                    "@id": "http://localhost:55001/plone/doc1/@userroles"
+                },
                 "workflow": {
                     "@id": "http://localhost:55001/plone/doc1/@workflow"
                 }

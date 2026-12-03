@@ -54,6 +54,7 @@ translations
 tusupload
 types
 upgrade
+userroles
 users
 userschema
 vocabularies
