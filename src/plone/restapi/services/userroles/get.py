@@ -24,7 +24,9 @@ class Userroles:
             return result
 
         user = portal_membership.getAuthenticatedMember()
-        result["userroles"]["items"] = sorted(user.getRolesInContext(self.context))
+        result["userroles"]["items"] = sorted(
+            list(set(user.getRolesInContext(self.context)))
+        )
         return result
 
 

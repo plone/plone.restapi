@@ -33,7 +33,6 @@ groups
 history
 inherit
 linkintegrity
-localroles
 locking
 login
 navigation
@@ -55,6 +54,7 @@ translations
 tusupload
 types
 upgrade
+userroles
 users
 userschema
 vocabularies

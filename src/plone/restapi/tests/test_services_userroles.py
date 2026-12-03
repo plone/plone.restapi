@@ -1,5 +1,4 @@
 from plone import api
-from plone.app.testing import logout
 from plone.app.testing import SITE_OWNER_NAME
 from plone.app.testing import SITE_OWNER_PASSWORD
 from plone.restapi.testing import PLONE_RESTAPI_DX_FUNCTIONAL_TESTING
@@ -38,8 +37,6 @@ class TestUserrolesGet(unittest.TestCase):
         self.api_session = RelativeSession(self.portal_url, test=self)
         self.api_session.headers.update({"Accept": "application/json"})
         self.api_session.auth = (siteadm_username, siteadm_password)
-        self.anon_api_session = RelativeSession(self.portal_url, test=self)
-        self.anon_api_session.headers.update({"Accept": "application/json"})
         transaction.commit()
 
     def test_userroles_endpoint_lists_userroles(self):
@@ -48,6 +45,13 @@ class TestUserrolesGet(unittest.TestCase):
         expected = ["Authenticated", "Manager", "Owner"]
         result = response.json()
         self.assertEqual(result["items"], expected)
+
+    def test_userroles_endpoint_expander(self):
+        response = self.api_session.get("/doc?expand=userroles")
+
+        expected = ["Authenticated", "Manager", "Owner"]
+        result = response.json()
+        self.assertEqual(result["@components"]["userroles"]["items"], expected)
 
     def test_userroles_endpoint_has_localroles(self):
         self.set_siteadm()
@@ -65,11 +69,23 @@ class TestUserrolesGet(unittest.TestCase):
         self.assertEqual(result["items"], expected)
 
     def test_userroles_endpoint_anonymous(self):
+        self.set_siteadm()
+        self.api_session.auth = None
         api.content.transition(self.doc, "publish")
         transaction.commit()
-        self.set_siteadm()
-        response = self.anon_api_session.get("/doc/@userroles")
+        response = self.api_session.get("/doc/@userroles")
 
         expected = ["Anonymous"]
         result = response.json()
         self.assertEqual(result["items"], expected)
+
+    def test_userroles_expander_anonymous(self):
+        self.set_siteadm()
+        self.api_session.auth = None
+        api.content.transition(self.doc, "publish")
+        transaction.commit()
+        response = self.api_session.get("/doc?expand=userroles")
+
+        expected = ["Anonymous"]
+        result = response.json()
+        self.assertEqual(result["@components"]["userroles"]["items"], expected)
