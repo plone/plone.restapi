@@ -15,9 +15,6 @@ Content-Type: application/json
         "contextnavigation": {
             "@id": "http://localhost:55001/plone/@contextnavigation"
         },
-        "localroles": {
-            "@id": "http://localhost:55001/plone/@localroles"
-        },
         "navigation": {
             "@id": "http://localhost:55001/plone/@navigation"
         },
@@ -62,6 +59,9 @@ Content-Type: application/json
         },
         "types": {
             "@id": "http://localhost:55001/plone/@types"
+        },
+        "userroles": {
+            "@id": "http://localhost:55001/plone/@userroles"
         },
         "workflow": {
             "@id": "http://localhost:55001/plone/@workflow"

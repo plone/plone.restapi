@@ -25,9 +25,6 @@ Content-Type: application/json
                 }
             }
         },
-        "localroles": {
-            "@id": "http://localhost:55001/plone/document/@localroles"
-        },
         "navigation": {
             "@id": "http://localhost:55001/plone/document/@navigation"
         },
@@ -36,6 +33,9 @@ Content-Type: application/json
         },
         "types": {
             "@id": "http://localhost:55001/plone/document/@types"
+        },
+        "userroles": {
+            "@id": "http://localhost:55001/plone/document/@userroles"
         },
         "workflow": {
             "@id": "http://localhost:55001/plone/document/@workflow"

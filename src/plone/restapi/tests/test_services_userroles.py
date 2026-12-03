@@ -1,4 +1,5 @@
 from plone import api
+from plone.app.testing import logout
 from plone.app.testing import SITE_OWNER_NAME
 from plone.app.testing import SITE_OWNER_PASSWORD
 from plone.restapi.testing import PLONE_RESTAPI_DX_FUNCTIONAL_TESTING
@@ -8,7 +9,7 @@ import transaction
 import unittest
 
 
-class TestLocalrolesGet(unittest.TestCase):
+class TestUserrolesGet(unittest.TestCase):
     layer = PLONE_RESTAPI_DX_FUNCTIONAL_TESTING
 
     def setUp(self):
@@ -37,26 +38,38 @@ class TestLocalrolesGet(unittest.TestCase):
         self.api_session = RelativeSession(self.portal_url, test=self)
         self.api_session.headers.update({"Accept": "application/json"})
         self.api_session.auth = (siteadm_username, siteadm_password)
+        self.anon_api_session = RelativeSession(self.portal_url, test=self)
+        self.anon_api_session.headers.update({"Accept": "application/json"})
         transaction.commit()
 
-    def test_localroles_endpoint_lists_roles(self):
-        response = self.api_session.get("/doc/@localroles")
+    def test_userroles_endpoint_lists_userroles(self):
+        response = self.api_session.get("/doc/@userroles")
 
         expected = ["Authenticated", "Manager", "Owner"]
         result = response.json()
-        self.assertEqual(result, expected)
+        self.assertEqual(result["items"], expected)
 
-    def test_localroles_endpoint_lists_localroles(self):
+    def test_userroles_endpoint_has_localroles(self):
         self.set_siteadm()
         api.user.grant_roles(username="siteadm", obj=self.doc, roles=["Contributor"])
         transaction.commit()
-        response = self.api_session.get("/doc/@localroles")
+        response = self.api_session.get("/doc/@userroles")
 
         expected = ["Authenticated", "Contributor", "Site Administrator"]
         result = response.json()
-        self.assertEqual(result, expected)
+        self.assertEqual(result["items"], expected)
 
-        response = self.api_session.get("/@localroles")
+        response = self.api_session.get("/@userroles")
         expected = ["Authenticated", "Site Administrator"]
         result = response.json()
-        self.assertEqual(result, expected)
+        self.assertEqual(result["items"], expected)
+
+    def test_userroles_endpoint_anonymous(self):
+        api.content.transition(self.doc, "publish")
+        transaction.commit()
+        self.set_siteadm()
+        response = self.anon_api_session.get("/doc/@userroles")
+
+        expected = ["Anonymous"]
+        result = response.json()
+        self.assertEqual(result["items"], expected)

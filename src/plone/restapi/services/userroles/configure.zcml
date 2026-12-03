@@ -6,19 +6,19 @@
     >
 
   <adapter
-      factory=".get.Localroles"
-      name="localroles"
+      factory=".get.Userroles"
+      name="userroles"
       />
 
   <plone:service
       method="GET"
-      factory=".get.LocalrolesGet"
+      factory=".get.UserrolesGet"
       for="zope.interface.Interface"
       permission="zope2.View"
-      name="@localroles"
+      name="@userroles"
       />
   <cache:ruleset
-      for=".get.LocalrolesGet"
+      for=".get.UserrolesGet"
       ruleset="plone.content.dynamic"
       zcml:condition="have plone-app-caching-3"
       />

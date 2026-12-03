@@ -28,7 +28,6 @@
   <include package=".history" />
   <include package=".inherit" />
   <include package=".linkintegrity" />
-  <include package=".localroles" />
   <include package=".locking" />
   <include package=".navroot" />
   <include package=".principals" />
@@ -45,6 +44,7 @@
   <include package=".transactions" />
   <include package=".types" />
   <include package=".upgrade" />
+  <include package=".userroles" />
   <include package=".users" />
   <include package=".userschema" />
   <include package=".vocabularies" />

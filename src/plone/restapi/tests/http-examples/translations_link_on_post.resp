@@ -16,9 +16,6 @@ Location: http://localhost:55001/plone/de/mydocument
         "contextnavigation": {
             "@id": "http://localhost:55001/plone/de/mydocument/@contextnavigation"
         },
-        "localroles": {
-            "@id": "http://localhost:55001/plone/de/mydocument/@localroles"
-        },
         "navigation": {
             "@id": "http://localhost:55001/plone/de/mydocument/@navigation"
         },
@@ -30,6 +27,9 @@ Location: http://localhost:55001/plone/de/mydocument
         },
         "types": {
             "@id": "http://localhost:55001/plone/de/mydocument/@types"
+        },
+        "userroles": {
+            "@id": "http://localhost:55001/plone/de/mydocument/@userroles"
         },
         "workflow": {
             "@id": "http://localhost:55001/plone/de/mydocument/@workflow"

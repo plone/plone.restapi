@@ -8,27 +8,27 @@ from zope.interface import Interface
 
 @implementer(IExpandableElement)
 @adapter(Interface, Interface)
-class Localroles:
+class Userroles:
     def __init__(self, context, request):
         self.context = context
         self.request = request
 
     def __call__(self, expand=False):
-        result = {"localroles": {"@id": f"{self.context.absolute_url()}/@localroles"}}
+        result = {"userroles": {"@id": f"{self.context.absolute_url()}/@userroles"}}
         if not expand:
             return result
 
         portal_membership = getToolByName(self.context, "portal_membership")
         if portal_membership.isAnonymousUser():
+            result["userroles"]["items"] = ["Anonymous"]
             return result
 
         user = portal_membership.getAuthenticatedMember()
-        result["localroles"] = sorted(user.getRolesInContext(self.context))
+        result["userroles"]["items"] = sorted(user.getRolesInContext(self.context))
         return result
 
 
-class LocalrolesGet(Service):
-
+class UserrolesGet(Service):
     def reply(self):
-        localroles = Localroles(self.context, self.request)
-        return localroles(expand=True)["localroles"]
+        userroles = Userroles(self.context, self.request)
+        return userroles(expand=True)["userroles"]
