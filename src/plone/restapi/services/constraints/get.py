@@ -6,4 +6,4 @@ class ConstraintsGet(Service):
     """Return addable-type constraint settings for the current context."""
 
     def reply(self):
-        return serialize_constraints(self.context)
+        return serialize_constraints(self.context, request=self.request)

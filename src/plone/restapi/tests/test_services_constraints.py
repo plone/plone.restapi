@@ -172,6 +172,120 @@ class TestServicesConstraints(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["mode"], "acquire")
 
+    def test_patch_partial_immediately_addable_only(self):
+        self.api_session.patch(
+            "/folder/@constraints",
+            json={
+                "mode": "enabled",
+                "locally_allowed_types": ["Document", "News Item"],
+                "immediately_addable_types": ["Document"],
+            },
+        )
+        response = self.api_session.patch(
+            "/folder/@constraints",
+            headers={"Prefer": "return=representation"},
+            json={"immediately_addable_types": ["News Item"]},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["locally_allowed_types"], ["Document", "News Item"])
+        self.assertEqual(data["immediately_addable_types"], ["News Item"])
+
+    def test_patch_acquire_subset_uses_effective_parent_lists(self):
+        self.portal.folder.invokeFactory("Folder", id="child", title="Child")
+        transaction.commit()
+        self.api_session.patch(
+            "/folder/@constraints",
+            json={
+                "mode": "enabled",
+                "locally_allowed_types": ["Document"],
+                "immediately_addable_types": ["Document"],
+            },
+        )
+
+        response = self.api_session.get("/folder/child/@constraints")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["mode"], "acquire")
+        self.assertEqual(data["locally_allowed_types"], ["Document"])
+
+        # News Item is not in the parent's effective allowed list.
+        response = self.api_session.patch(
+            "/folder/child/@constraints",
+            json={"immediately_addable_types": ["News Item"]},
+        )
+        self.assertEqual(response.status_code, 400)
+
+        response = self.api_session.patch(
+            "/folder/child/@constraints",
+            json={"immediately_addable_types": ["Document"]},
+        )
+        self.assertEqual(response.status_code, 204)
+
+    def test_patch_mode_enabled_only_does_not_inherit_dormant_parent_list(self):
+        self.portal.folder.invokeFactory("Folder", id="child", title="Child")
+        transaction.commit()
+        # Store a dormant restricted list on the parent, then disable it.
+        self.api_session.patch(
+            "/folder/@constraints",
+            json={
+                "mode": "enabled",
+                "locally_allowed_types": ["Document"],
+                "immediately_addable_types": ["Document"],
+            },
+        )
+        self.api_session.patch(
+            "/folder/@constraints",
+            json={"mode": "disabled"},
+        )
+
+        response = self.api_session.get("/folder/child/@constraints")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("News Item", response.json()["locally_allowed_types"])
+
+        response = self.api_session.patch(
+            "/folder/child/@constraints",
+            headers={"Prefer": "return=representation"},
+            json={"mode": "enabled"},
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["mode"], "enabled")
+        self.assertIn("News Item", data["locally_allowed_types"])
+        self.assertIn("News Item", data["immediately_addable_types"])
+        self.assertNotEqual(data["locally_allowed_types"], ["Document"])
+
+    def test_patch_malformed_json_body(self):
+        response = self.api_session.patch(
+            "/folder/@constraints",
+            data="{not json",
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_patch_non_object_body(self):
+        response = self.api_session.patch(
+            "/folder/@constraints",
+            data="[]",
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_patch_mode_must_be_a_string(self):
+        for mode in ({}, []):
+            response = self.api_session.patch(
+                "/folder/@constraints",
+                json={"mode": mode},
+            )
+            self.assertEqual(response.status_code, 400)
+
+    def test_patch_site_root_is_rejected(self):
+        response = self.api_session.patch(
+            "/@constraints",
+            json={"mode": "enabled"},
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_patch_invalid_mode(self):
         response = self.api_session.patch(
             "/folder/@constraints",
@@ -250,6 +364,13 @@ class TestServicesConstraints(unittest.TestCase):
             password="password",
         )
         api.user.grant_roles(username="contributor", roles=["Contributor"])
+        # Pass the service-level Modify portal content check, so only the
+        # missing Modify constrain types permission can reject the PATCH.
+        self.portal.folder.manage_permission(
+            "Modify portal content",
+            roles=["Manager", "Site Administrator", "Contributor"],
+            acquire=False,
+        )
         transaction.commit()
         session = RelativeSession(self.portal_url, test=self)
         session.headers.update({"Accept": "application/json"})

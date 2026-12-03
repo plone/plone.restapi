@@ -64,7 +64,7 @@ The remaining allowed types typically appear under {menuselection}`More…`.
 `configurable` is `false` when the context does not support constraints, for example, a Page.
 In that case `mode` is `null` and the type lists are empty.
 
-`can_edit` is `true` when the current user may change the settings (`Modify constrain types`).
+`can_edit` is `true` when the current user may change the settings (both `Modify portal content` and `Modify constrain types`).
 Use it to decide whether to show the Restrictions action.
 
 
@@ -72,10 +72,14 @@ Use it to decide whether to show the Restrictions action.
 
 Send a `PATCH` request with any combination of `mode`, `locally_allowed_types`, and `immediately_addable_types`.
 
+The lists only take effect when `mode` is `enabled`.
+Sending only lists while the mode remains `disabled` or `acquire` has no effect on the effective types reported by `GET` or `@types`, so set `"mode": "enabled"` together with the lists to apply them.
+
 `immediately_addable_types` must be a subset of `locally_allowed_types`.
 Both lists must be a subset of the types that are addable on this folder by default for the current user.
 
 If you send only `locally_allowed_types`, any stored `immediately_addable_types` values that are no longer allowed are dropped automatically.
+Sending `"mode": "enabled"` without lists keeps the effective lists that `GET` currently reports.
 
 By default the server answers with `204 No Content`.
 Add a `Prefer: return=representation` header to receive the updated representation instead:
