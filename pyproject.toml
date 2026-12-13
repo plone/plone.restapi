@@ -4,7 +4,98 @@
 [build-system]
 requires = ["setuptools>=68.2,<83", "wheel"]
 
+# START-MARKER-MANUAL-CONFIG
+# Anything from here until END-MARKER-MANUAL-CONFIG
+# will be kept by plone.meta
 
+[project]
+name = "plone.restapi"
+version = "10.3.1.dev0"
+description = "plone.restapi is a RESTful hypermedia API for Plone."
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Plone",
+    "Framework :: Plone :: 5.2",
+    "Framework :: Plone :: 6.0",
+    "Framework :: Plone :: 6.1",
+    "Framework :: Plone :: 6.2",
+    "Framework :: Plone :: Core",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+license = "GPL-2.0-only"
+dynamic = ["readme"]
+requires-python = ">=3.8"
+authors = [
+    {name = "Timo Stollenwerk (kitconcept GmbH)",email = "tisto@plone.org"},
+]
+maintainers = [
+    {name = "Plone Foundation and contributors",email = "plone-developers@lists.sourceforge.net"},
+]
+dependencies = [
+    "Products.CMFCore",
+    "Products.CMFPlone",
+    "PyJWT",
+    "Zope",
+    "packaging",
+    "plone.api",
+    "plone.app.layout",
+    "plone.rest",
+    "plone.schema",
+    "python-dateutil",
+    "pytz",
+]
+keywords = [
+    "plone",
+    "rest",
+    "restful",
+    "hypermedia",
+    "api",
+    "json",
+]
+
+[project.scripts]
+update_restapi_locales = "plone.restapi.locales.update:update_locale"
+
+[project.entry-points."plone.autoinclude.plugin"]
+target = "plone"
+
+[project.optional-dependencies]
+test = [
+    "collective.MockMailHost",
+    "plone.app.caching",
+    "plone.app.contentrules",
+    "plone.app.contenttypes[test]",
+    "plone.app.discussion[test]",
+    "plone.app.iterate",
+    "plone.app.multilingual",
+    "plone.app.robotframework",
+    "plone.app.testing",
+    "plone.app.upgrade",
+    "plone.testing",
+    "requests",
+]
+
+[project.urls]
+Repository = "https://github.com/plone/plone.restapi/"
+Issues = "https://github.com/plone/plone.restapi/issues"
+Changelog = "https://github.com/plone/plone.restapi/blob/main/CHANGES.md"
+
+[tool.setuptools.dynamic]
+readme = {file = ["README.md", "CONTRIBUTORS.md", "CHANGES.md"], content-type = "text/markdown"}
+# END-MARKER-MANUAL-CONFIG
 
 [tool.towncrier]
 directory = "news/"

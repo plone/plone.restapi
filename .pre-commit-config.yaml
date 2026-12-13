@@ -20,7 +20,7 @@ repos:
     hooks:
     -   id: black
 -   repo: https://github.com/collective/zpretty
-    rev: 4.0.3
+    rev: 5.0.0
     hooks:
     -   id: zpretty
 
@@ -65,6 +65,11 @@ repos:
     rev: "5.1b2"
     hooks:
     -   id: pyroma
+-   repo: https://github.com/mgedmin/check-python-versions
+    rev: "0.25.0"
+    hooks:
+    -   id: check-python-versions
+        args: ['--only', 'pyproject.toml,tox.ini']
 -   repo: https://github.com/collective/i18ndude
     rev: "6.3.0"
     hooks:

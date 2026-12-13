@@ -17,42 +17,44 @@ jobs:
       fail-fast: false
       matrix:
         os:
-          - ["ubuntu", "ubuntu-latest"]
+        - ["ubuntu", "ubuntu-latest"]
         config:
-          # [Python version, visual name, tox env]
-          - ["3.14", "6.2 on py3.14", "py314-plone62"]
-          - ["3.11", "6.2 on py3.11", "py311-plone62"]
-          - ["3.13", "6.1 on py3.13", "py313-plone61"]
-          - ["3.11", "6.1 on py3.11", "py311-plone61"]
-          - ["3.13", "6.0 on py3.13", "py313-plone60"]
-          - ["3.11", "6.0 on py3.11", "py311-plone60"]
+        # [Python version, visual name, tox env]
+        - ["3.15", "6.2 on py3.15", "py315-plone62"]
+        - ["3.11", "6.2 on py3.11", "py311-plone62"]
+        - ["3.13", "6.1 on py3.13", "py313-plone61"]
+        - ["3.10", "6.1 on py3.10", "py310-plone61"]
+        - ["3.9", "6.0 on py3.9", "py39-plone60"]
+        - ["3.13", "6.0 on py3.13", "py313-plone60"]
+        - ["3.8", "5.2 on py3.8", "py38-plone52"]
 
     runs-on: ${{ matrix.os[1] }}
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
     name: ${{ matrix.config[1] }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Install uv + caching
-        uses: plone/meta/.github/actions/setup_uv@2.x
-        with:
-          python-version: ${{ matrix.config[0] }}
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Install uv + caching
+      uses: plone/meta/.github/actions/setup_uv@2.x
+      with:
+        python-version: ${{ matrix.config[0] }}
 
-      ##
-      # Add extra configuration options in .meta.toml:
-      #  [github]
-      #  extra_lines_after_os_dependencies = """
-      #  _your own configuration lines_
-      #  """
-      ##
-      - name: Initialize tox
-        # the bash one-liner below does not work on Windows
-        if: contains(matrix.os, 'ubuntu')
-        run: |
-          if [ `uvx tox list --no-desc -f init|wc -l` = 1 ]; then uvx --with tox-uv tox -e init;else true; fi
-      - name: Test
-        run: uvx --with tox-uv tox -e ${{ matrix.config[2] }}
+##
+# Add extra configuration options in .meta.toml:
+#  [github]
+#  extra_lines_after_os_dependencies = """
+#  _your own configuration lines_
+#  """
+##
+    - name: Initialize tox
+      # the bash one-liner below does not work on Windows
+      if: contains(matrix.os, 'ubuntu')
+      run: |
+        if [ `uvx tox list --no-desc -f init|wc -l` = 1 ]; then uvx --with tox-uv tox -e init;else true; fi
+    - name: Test
+      run: uvx --with tox-uv tox -e ${{ matrix.config[2] }}
+
 
 ##
 # Add extra configuration options in .meta.toml:
