@@ -1,0 +1,1 @@
+A link to `resolveuid/<uid>?query` now resolves to the page's URL with its query string kept, as `#anchor` and `/suffix` already did; the query string used to be read as part of the UID, so the link was left unresolved. [djay]
