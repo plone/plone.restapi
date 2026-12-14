@@ -2,7 +2,7 @@ from setuptools import setup
 
 import pathlib
 
-version = "10.3.1.dev0"
+version = "10.3.1"
 
 long_description = "\n".join(
     [

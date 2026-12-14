@@ -9,6 +9,18 @@
 
 <!-- towncrier release notes start -->
 
+## 10.3.1 (2026-12-13)
+
+
+### Bug fixes
+
+- Fix `KeyError: 'part'` when a `multipart/form-data` request sends a file inline in `data` instead of in a `part`, for example a classic form posting JSON. [bsuttor] #2094
+
+
+### Internal
+
+- Update configuration files @plone 
+
 ## 10.3.0 (2026-11-16)
 
 
