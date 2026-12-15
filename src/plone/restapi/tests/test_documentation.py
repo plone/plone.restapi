@@ -1907,6 +1907,14 @@ class TestDocumentation(TestDocumentationBase):
         )
         save_request_and_response_for_docs("inherit_expansion", response)
 
+    def test_userroles_expander(self):
+        response = self.api_session.get("/front-page?expand=userroles")
+        save_request_and_response_for_docs("userroles_expander", response)
+
+    def test_userroles_get(self):
+        response = self.api_session.get("/front-page/@userroles")
+        save_request_and_response_for_docs("userroles", response)
+
 
 class TestDocumentationMessageTranslations(TestDocumentationBase):
     layer = PLONE_RESTAPI_DX_FUNCTIONAL_TESTING
