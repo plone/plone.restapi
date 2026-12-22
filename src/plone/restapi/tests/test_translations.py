@@ -7,6 +7,7 @@ from plone.app.testing import SITE_OWNER_PASSWORD
 from plone.dexterity.utils import createContentInContainer
 from plone.restapi import HAS_MULTILINGUAL
 from plone.restapi.bbb import ILanguage
+from plone.restapi.bbb import INavigationRoot
 from plone.restapi.testing import PLONE_RESTAPI_DX_FUNCTIONAL_TESTING
 from plone.restapi.testing import PLONE_RESTAPI_DX_PAM_FUNCTIONAL_TESTING
 from plone.restapi.testing import PLONE_RESTAPI_DX_PAM_INTEGRATION_TESTING
@@ -402,3 +403,44 @@ class TestPAMNotinstalled(unittest.TestCase):
             auth=(SITE_OWNER_NAME, SITE_OWNER_PASSWORD),
         )
         self.assertEqual(404, response.status_code)
+
+    def enable_translatable_behavior(self):
+        # Content types can have the behavior even if PAM is not installed
+        for portal_type in ("Folder", "Document"):
+            fti = self.portal.portal_types[portal_type]
+            fti.manage_changeProperties(
+                behaviors="\n".join([*fti.behaviors, "plone.translatable"])
+            )
+        transaction.commit()
+
+    def assert_translations_not_expanded(self, obj):
+        response = requests.get(
+            f"{obj.absolute_url()}?expand=translations",
+            headers={"Accept": "application/json"},
+            auth=(SITE_OWNER_NAME, SITE_OWNER_PASSWORD),
+        )
+        self.assertEqual(200, response.status_code, response.text)
+        self.assertEqual(
+            {"@id": f"{obj.absolute_url()}/@translations"},
+            response.json()["@components"]["translations"],
+        )
+
+    def test_translations_expander(self):
+        self.enable_translatable_behavior()
+
+        self.assert_translations_not_expanded(self.folder)
+
+    def test_translations_expander_navigation_root(self):
+        self.enable_translatable_behavior()
+        alsoProvides(self.folder, INavigationRoot)
+        transaction.commit()
+
+        self.assert_translations_not_expanded(self.folder)
+
+    def test_translations_expander_inside_navigation_root(self):
+        self.enable_translatable_behavior()
+        alsoProvides(self.folder, INavigationRoot)
+        page = createContentInContainer(self.folder, "Document", title="Page")
+        transaction.commit()
+
+        self.assert_translations_not_expanded(page)
