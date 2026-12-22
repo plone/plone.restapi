@@ -14,6 +14,7 @@ from plone.restapi.serializer.dxfields import DefaultFieldSerializer
 from plone.restapi.serializer.utils import resolve_uid
 from plone.restapi.serializer.utils import uid_to_url
 from plone.schema import IJSONField
+from urllib.parse import urlparse
 from zope.component import adapter
 from zope.component import getMultiAdapter
 from zope.interface import implementer
@@ -282,7 +283,14 @@ def url_to_brain(url):
         query = {"UID": uid}
     else:
         # fallback in case the url wasn't converted to a UID
-        path = "/".join(api.portal.get().getPhysicalPath()) + url
+        portal = api.portal.get()
+        portal_url = portal.absolute_url()
+        if url == portal_url or url.startswith(portal_url + "/"):
+            url = url[len(portal_url) :]
+        elif urlparse(url).netloc:
+            # an absolute URL outside the site has no catalog path
+            return
+        path = "/".join(portal.getPhysicalPath()) + url
         query = {"path": {"query": path, "depth": 0}}
     catalog = api.portal.get_tool("portal_catalog")
     results = catalog.searchResults(**query)

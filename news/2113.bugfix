@@ -1,0 +1,1 @@
+Teaser blocks on the site root no longer query the catalog with an absolute URL as a path. `url_to_brain` now turns a URL inside the site into a path and returns `None` for a URL outside it. [alanasung]

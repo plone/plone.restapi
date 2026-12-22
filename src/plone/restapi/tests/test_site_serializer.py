@@ -1,4 +1,5 @@
 from importlib import import_module
+from plone import api
 from plone.app.testing import setRoles
 from plone.app.testing import SITE_OWNER_NAME
 from plone.app.testing import SITE_OWNER_PASSWORD
@@ -9,6 +10,7 @@ from plone.restapi.interfaces import ISerializeToJson
 from plone.restapi.testing import PLONE_RESTAPI_DX_FUNCTIONAL_TESTING
 from plone.restapi.testing import PLONE_RESTAPI_DX_INTEGRATION_TESTING
 from plone.restapi.testing import RelativeSession
+from unittest import mock
 from zope.component import getMultiAdapter
 from zope.component import queryUtility
 
@@ -98,6 +100,33 @@ class TestSiteSerializer(unittest.TestCase):
             obj["blocks"]["0358abe2-b4f1-463d-a279-a63ea80daf19"]["url"],
             self.portal.doc1.absolute_url(),
         )
+
+    @unittest.skipIf(
+        not HAS_PLONE_6,
+        "This test is only intended to run for Plone 6 and DX site root enabled",
+    )
+    def test_teaser_on_site_root_does_not_query_absolute_url_as_path(self):
+        doc = self.portal.doc1
+        self.portal.blocks = {
+            "1": {
+                "@type": "teaser",
+                "href": f"../resolveuid/{doc.UID()}",
+                "overwrite": False,
+            },
+        }
+        catalog = api.portal.get_tool("portal_catalog")
+        with mock.patch.object(
+            catalog, "searchResults", wraps=catalog.searchResults
+        ) as search:
+            obj = self.serialize()
+
+        self.assertEqual(obj["blocks"]["1"]["href"][0]["@id"], doc.absolute_url())
+        paths = [
+            call.kwargs["path"]["query"]
+            for call in search.call_args_list
+            if "path" in call.kwargs
+        ]
+        self.assertFalse([path for path in paths if "://" in path], paths)
 
 
 class TestSiteSerializationFunctional(unittest.TestCase):
