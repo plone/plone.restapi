@@ -1,1 +1,1 @@
-Fix `TypeError` when expanding `translations` inside a navigation root if `plone.app.multilingual` is available but not installed in the site. @sneridagh
+In the `translations` expander, fix a `TypeError` when `plone.app.multilingual` is available but not installed in the site. @sneridagh
