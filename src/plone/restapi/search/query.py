@@ -94,7 +94,13 @@ class ZCatalogCompatibleQueryAdapter:
 
     def parse_query_param(self, idx_name, idx_query):
         _type = self.global_query_params[idx_name]
-        return _type(idx_query)
+        try:
+            return _type(idx_query)
+        except (TypeError, ValueError):
+            raise QueryParsingError(
+                "Query value %r for %s must be of type %r"
+                % (idx_query, idx_name, _type)
+            )
 
     def parse_multiple_types_param(self, idx_name, idx_query):
         """these indexes can contain single str values or a list of strings"""

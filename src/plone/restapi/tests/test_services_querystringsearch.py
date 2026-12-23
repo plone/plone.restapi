@@ -380,6 +380,32 @@ class TestQuerystringSearchEndpoint(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
+    def test_querystringsearch__query_not_a_list_of_criteria(self):
+        # https://github.com/plone/plone.restapi/issues/2116
+        for query in ("Document", ["Document"], {"i": "portal_type"}):
+            response = self.api_session.post(
+                "/@querystring-search", json={"query": query}
+            )
+            self.assertEqual(response.status_code, 400, query)
+            self.assertEqual(response.json()["message"], "Invalid query.", query)
+
+    def test_querystringsearch__query_the_catalog_cannot_use(self):
+        # A text query without words: the text index raises a ParseError.
+        response = self.api_session.post(
+            "/@querystring-search",
+            json={
+                "query": [
+                    {
+                        "i": "SearchableText",
+                        "o": "plone.app.querystring.operation.string.contains",
+                        "v": "(",
+                    }
+                ],
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["type"], "BadRequest")
+
     def test_querystringsearch_should_return_all_results_without_limit(self):
         """Test that all results are returned when user doesn't specify limit.
 

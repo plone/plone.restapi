@@ -1,0 +1,1 @@
+Answer an `@search` or `@querystring-search` query the catalog cannot use with an HTTP 400 Bad Request instead of an HTTP 500, for example a date index value that is not a date, a repeated `SearchableText`, or a `query` that is not a list of criteria. @jladage

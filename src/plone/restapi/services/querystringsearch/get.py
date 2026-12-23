@@ -5,6 +5,7 @@ from plone.restapi.deserializer import json_body
 from plone.restapi.deserializer import parse_int
 from plone.restapi.exceptions import DeserializationError
 from plone.restapi.interfaces import ISerializeToJson
+from plone.restapi.search.utils import QUERY_ERRORS
 from plone.restapi.services import Service
 from urllib import parse
 from zExceptions import BadRequest
@@ -50,6 +51,11 @@ class QuerystringSearch:
         if not query:
             raise BadRequest("No query supplied")
 
+        if not isinstance(query, list) or not all(
+            isinstance(criterion, dict) for criterion in query
+        ):
+            raise BadRequest("Invalid query.")
+
         if sort_order:
             sort_order = "descending" if sort_order == "descending" else "ascending"
 
@@ -81,6 +87,8 @@ class QuerystringSearch:
             # but plone.app.querystring doesn't raise an exception
             # with specific info.
             raise BadRequest("Invalid query.")
+        except QUERY_ERRORS as e:
+            raise BadRequest(str(e))
 
         results = getMultiAdapter((results, self.request), ISerializeToJson)(
             fullobjects=fullobjects
