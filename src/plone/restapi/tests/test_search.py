@@ -512,17 +512,43 @@ class TestSearchFunctional(unittest.TestCase):
     def test_boolean_index_query_return_error_if_invalid_value(self):
         query = {"test_bool_field": "foo", "portal_type": "DXTestDocument"}
         response = self.api_session.get("/folder/@search", params=query)
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.json()["message"], "Could not parse value 'foo' as boolean"
         )
 
         query = {"test_bool_field": 2, "portal_type": "DXTestDocument"}
         response = self.api_session.get("/folder/@search", params=query)
-        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.status_code, 400)
         self.assertEqual(
             response.json()["message"], "Could not parse value '2' as boolean"
         )
+
+    def test_search_with_invalid_query_returns_bad_request(self):
+        # https://github.com/plone/plone.restapi/issues/2116
+        for query in (
+            {"created": "notadate"},
+            {"path.depth": "abc"},
+            {"b_size": "abc"},
+            {"b_size": "-1"},
+            {"sort_limit": "abc"},
+            [("b_start", "1"), ("b_start", "2")],
+            {"SearchableText": "foo AND"},
+            [("SearchableText", "a"), ("SearchableText", "b")],
+            {"SearchableText.query": "a"},
+            {"Subject.query": "a", "Subject.operator": "x"},
+        ):
+            response = self.api_session.get("/@search", params=query)
+            self.assertEqual(response.status_code, 400, query)
+            self.assertEqual(response.json()["type"], "BadRequest", query)
+
+    def test_search_index_without_query_parser(self):
+        # The GopipIndex has no IIndexQueryParser: the query goes to the
+        # catalog as is.
+        response = self.api_session.get(
+            "/@search", params={"getObjPositionInParent": "1"}
+        )
+        self.assertEqual(response.status_code, 200)
 
     # FieldIndex
 

@@ -3,7 +3,9 @@ from plone.restapi.bbb import get_navigation_root
 from plone.restapi.bbb import ISearchSchema
 from plone.restapi.interfaces import ISerializeToJson
 from plone.restapi.interfaces import IZCatalogCompatibleQuery
+from plone.restapi.search.utils import QUERY_ERRORS
 from Products.CMFCore.utils import getToolByName
+from zExceptions import BadRequest
 from zope.component import getMultiAdapter
 from zope.component import getUtility
 
@@ -91,15 +93,19 @@ class SearchHandler:
             query = self.filter_query(query)
 
         if "SearchableText" in query:
+            if not isinstance(query["SearchableText"], str):
+                raise BadRequest("Invalid SearchableText: Not a string")
             # Sanitize SearchableText by removing parentheses
             query["SearchableText"] = self.quote_chars(query["SearchableText"])
             if not query["SearchableText"] or query["SearchableText"] == "*":
                 return []
 
         self._constrain_query_by_path(query)
-        query = self._parse_query(query)
-
-        lazy_resultset = self.catalog.searchResults(**query)
+        try:
+            query = self._parse_query(query)
+            lazy_resultset = self.catalog.searchResults(**query)
+        except QUERY_ERRORS as e:
+            raise BadRequest(str(e))
         results = getMultiAdapter((lazy_resultset, self.request), ISerializeToJson)(
             fullobjects=fullobjects
         )

@@ -4,6 +4,7 @@ from plone.restapi.deserializer import parse_int
 from plone.restapi.exceptions import DeserializationError
 from urllib.parse import parse_qsl
 from urllib.parse import urlencode
+from zExceptions import BadRequest
 
 DEFAULT_BATCH_SIZE = 25
 
@@ -22,6 +23,8 @@ class HypermediaBatch:
         self.b_size = parse_int(data, "b_size", False) or parse_int(
             self.request.form, "b_size", DEFAULT_BATCH_SIZE
         )
+        if self.b_size < 0:
+            raise BadRequest("Invalid b_size: Negative number")
         self.batch = Batch(results, self.b_size, self.b_start)
 
     def __iter__(self):
