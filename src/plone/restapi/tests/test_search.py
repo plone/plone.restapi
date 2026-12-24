@@ -530,6 +530,7 @@ class TestSearchFunctional(unittest.TestCase):
             {"created": "notadate"},
             {"path.depth": "abc"},
             {"b_size": "abc"},
+            {"b_size": "-1"},
             {"sort_limit": "abc"},
             [("b_start", "1"), ("b_start", "2")],
             {"SearchableText": "foo AND"},
@@ -540,6 +541,14 @@ class TestSearchFunctional(unittest.TestCase):
             response = self.api_session.get("/@search", params=query)
             self.assertEqual(response.status_code, 400, query)
             self.assertEqual(response.json()["type"], "BadRequest", query)
+
+    def test_search_index_without_query_parser(self):
+        # The GopipIndex has no IIndexQueryParser: the query goes to the
+        # catalog as is.
+        response = self.api_session.get(
+            "/@search", params={"getObjPositionInParent": "1"}
+        )
+        self.assertEqual(response.status_code, 200)
 
     # FieldIndex
 

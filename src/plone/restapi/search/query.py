@@ -45,7 +45,7 @@ from Products.PluginIndexes.KeywordIndex.KeywordIndex import KeywordIndex
 from Products.PluginIndexes.UUIDIndex.UUIDIndex import UUIDIndex
 from Products.ZCTextIndex.ZCTextIndex import ZCTextIndex
 from zope.component import adapter
-from zope.component import getMultiAdapter
+from zope.component import queryMultiAdapter
 from zope.interface import implementer
 from zope.interface import Interface
 
@@ -131,7 +131,8 @@ class ZCatalogCompatibleQueryAdapter:
                 log.warning("No such index: %r" % idx_name)
                 continue
 
-            query_opts_parser = getMultiAdapter(
+            # Indexes without a parser, like the GopipIndex, get the query as is.
+            query_opts_parser = queryMultiAdapter(
                 (index, self.context, self.request), IIndexQueryParser
             )
 

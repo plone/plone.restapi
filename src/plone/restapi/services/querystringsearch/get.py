@@ -52,7 +52,10 @@ class QuerystringSearch:
             raise BadRequest("No query supplied")
 
         if not isinstance(query, list) or not all(
-            isinstance(criterion, dict) for criterion in query
+            isinstance(criterion, dict)
+            and isinstance(criterion.get("i"), str)
+            and isinstance(criterion.get("o"), str)
+            for criterion in query
         ):
             raise BadRequest("Invalid query.")
 

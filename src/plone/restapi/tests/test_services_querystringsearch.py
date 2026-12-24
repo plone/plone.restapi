@@ -382,7 +382,15 @@ class TestQuerystringSearchEndpoint(unittest.TestCase):
 
     def test_querystringsearch__query_not_a_list_of_criteria(self):
         # https://github.com/plone/plone.restapi/issues/2116
-        for query in ("Document", ["Document"], {"i": "portal_type"}):
+        operation = "plone.app.querystring.operation.string.is"
+        for query in (
+            "Document",
+            ["Document"],
+            {"i": "portal_type"},
+            [{"i": 1, "o": operation, "v": "Document"}],
+            [{"i": ["portal_type"], "o": operation, "v": "Document"}],
+            [{"i": "portal_type", "o": [operation], "v": "Document"}],
+        ):
             response = self.api_session.post(
                 "/@querystring-search", json={"query": query}
             )
@@ -405,6 +413,40 @@ class TestQuerystringSearchEndpoint(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["type"], "BadRequest")
+
+    def test_querystringsearch__negative_b_size(self):
+        response = self.api_session.post(
+            "/@querystring-search",
+            json={
+                "query": [
+                    {
+                        "i": "portal_type",
+                        "o": "plone.app.querystring.operation.selection.any",
+                        "v": ["Document"],
+                    }
+                ],
+                "b_size": -1,
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json()["message"], "Invalid b_size: Negative number")
+
+    def test_querystringsearch__metadata_fields_not_strings(self):
+        response = self.api_session.post(
+            "/@querystring-search",
+            json={
+                "query": [
+                    {
+                        "i": "portal_type",
+                        "o": "plone.app.querystring.operation.selection.any",
+                        "v": ["Document"],
+                    }
+                ],
+                "metadata_fields": [["UID"], {}, "UID"],
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("UID", response.json()["items"][0])
 
     def test_querystringsearch_should_return_all_results_without_limit(self):
         """Test that all results are returned when user doesn't specify limit.
