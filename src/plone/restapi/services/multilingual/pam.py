@@ -1,3 +1,4 @@
+from plone.app.multilingual.interfaces import IPloneAppMultilingualInstalled
 from plone.app.multilingual.interfaces import ITranslatable
 from plone.app.multilingual.interfaces import ITranslationManager
 from plone.restapi.bbb import ILanguage
@@ -28,6 +29,11 @@ class Translations:
             "translations": {"@id": f"{self.context.absolute_url()}/@translations"}
         }
         if not expand:
+            return result
+
+        if not IPloneAppMultilingualInstalled.providedBy(self.request):
+            # Without the catalog index and metadata from plone.app.multilingual,
+            # looking up translations returns unrelated content
             return result
 
         translations = []
