@@ -3,14 +3,16 @@
 # See the inline comments on how to expand/tweak this configuration file
 ci:
     autofix_prs: false
-    autoupdate_schedule: monthly
+    # The auto-update workflow brings the updates via plone.meta;
+    # pre-commit.ci cannot turn autoupdate off, quarterly is the least often.
+    autoupdate_schedule: quarterly
 
 repos:
 -   repo: https://github.com/asottile/pyupgrade
     rev: v3.22.0
     hooks:
     -   id: pyupgrade
-        args: [--py38-plus]
+        args: [--py311-plus]
 -   repo: https://github.com/pycqa/isort
     rev: 10.0.0b2
     hooks:
@@ -20,7 +22,7 @@ repos:
     hooks:
     -   id: black
 -   repo: https://github.com/collective/zpretty
-    rev: 4.0.3
+    rev: 5.0.0
     hooks:
     -   id: zpretty
 
@@ -65,6 +67,11 @@ repos:
     rev: "5.1b2"
     hooks:
     -   id: pyroma
+-   repo: https://github.com/mgedmin/check-python-versions
+    rev: "0.25.0"
+    hooks:
+    -   id: check-python-versions
+        args: ['--only', 'pyproject.toml,tox.ini']
 -   repo: https://github.com/collective/i18ndude
     rev: "6.3.0"
     hooks:

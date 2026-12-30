@@ -36,10 +36,6 @@ from plone.supermodel.utils import mergedTaggedValueList
 from plone.supermodel.utils import syncSchema
 from Products.CMFCore.utils import getToolByName
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from z3c.form import form as z3c_form
 from zExceptions import BadRequest
 from zope.component import getMultiAdapter
@@ -218,18 +214,18 @@ def get_jsonschema_properties(
 # Helpers shared by control panels, content rules and content type settings.
 # They are private: plone.restapi does not support them as a public API.
 
-Fieldsets = List[Dict[str, Any]]
-Errors = List[Dict[str, Any]]
+Fieldsets = list[dict[str, Any]]
+Errors = list[dict[str, Any]]
 
 
-def _is_readonly(field: IField, mode: Optional[str] = None) -> bool:
+def _is_readonly(field: IField, mode: str | None = None) -> bool:
     """Return whether a form never writes the field (read-only or display)."""
     return field.readonly or mode == "display"
 
 
 def _schema_items(
-    schema: InterfaceClass, fieldsets: Optional[Fieldsets]
-) -> List[Tuple[IField, Optional[str]]]:
+    schema: InterfaceClass, fieldsets: Fieldsets | None
+) -> list[tuple[IField, str | None]]:
     """Return (field, mode) pairs, from processed fieldsets when given."""
     if fieldsets is None:
         return [(field, None) for name, field in getFieldsInOrder(schema)]
@@ -240,8 +236,8 @@ def _get_jsonschema_for_schema(
     context: Any,
     request: Any,
     schema: InterfaceClass,
-    fieldsets: Optional[Fieldsets] = None,
-) -> Dict[str, Any]:
+    fieldsets: Fieldsets | None = None,
+) -> dict[str, Any]:
     """Build a complete JSON schema for a zope.schema interface.
 
     The result has the shape used by control panels: properties, required
@@ -272,8 +268,8 @@ def _serialize_schema_values(
     context: Any,
     request: Any,
     schema: InterfaceClass,
-    fieldsets: Optional[Fieldsets] = None,
-) -> Dict[str, Any]:
+    fieldsets: Fieldsets | None = None,
+) -> dict[str, Any]:
     """Serialize the values ``context`` holds for the fields of ``schema``.
 
     Without ``fieldsets``, all fields of the schema are serialized, including
@@ -291,12 +287,12 @@ def _deserialize_schema_values(
     context: Any,
     request: Any,
     schema: InterfaceClass,
-    data: Dict[str, Any],
-    current: Optional[Dict[str, Any]] = None,
-    fieldsets: Optional[Fieldsets] = None,
+    data: dict[str, Any],
+    current: dict[str, Any] | None = None,
+    fieldsets: Fieldsets | None = None,
     partial: bool = True,
     strict: bool = False,
-) -> Tuple[Dict[str, Any], Errors]:
+) -> tuple[dict[str, Any], Errors]:
     """Convert JSON ``data`` to Python values for the fields of ``schema``.
 
     Returns ``(values, errors)``. Errors have the ``field``, ``message`` and

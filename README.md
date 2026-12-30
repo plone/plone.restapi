@@ -50,6 +50,8 @@ If it is not installed, add it using requirements.txt or as a dependency of anot
 # Python / Plone Compatibility
 
 plone.restapi 10 requires Python 3 and works with Plone 6.2, 6.1, 6.0, and 5.2.
+Later releases from the main branch need Plone 6.2 and Python 3.11 or later.
+Use plone.restapi 9 for Plone 6.0 and 6.1, as their releases do.
 
 plone.restapi 9 entered "maintenance" mode with the release of
 plone.restapi 10 (end of 2025). It is not planned to backport any

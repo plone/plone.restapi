@@ -1,0 +1,1 @@
+Support only Plone 6.2 and Python 3.11 or later. Plone 5.2, 6.0 and 6.1 are no longer tested or supported: the package metadata in `pyproject.toml` cannot be read by the setuptools versions those Plone versions use. Use plone.restapi 9 for Plone 6.0 and 6.1. @jladage

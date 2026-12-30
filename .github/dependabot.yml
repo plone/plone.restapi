@@ -7,7 +7,8 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      # Check for updates to GitHub Actions every week
-      interval: "weekly"
+      # The auto-update workflow cannot change .github/workflows, so
+      # Dependabot still updates the actions there, once a month.
+      interval: "monthly"
     cooldown:
       default-days: 7
