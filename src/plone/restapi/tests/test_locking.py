@@ -85,6 +85,24 @@ class TestLocking(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["locked"])
+        self.assertTrue(response.json()["stealable"])
+
+    def test_reader_cannot_steal_lock(self):
+        api.user.create(
+            username="reader",
+            email="reader@example.com",
+            password="secret123",
+            roles=["Reader"],
+        )
+        ILockable(self.doc).lock()
+        transaction.commit()
+
+        self.api_session.auth = ("reader", "secret123")
+        response = self.api_session.get("/@lock")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["locked"])
+        self.assertFalse(response.json()["stealable"])
 
     def test_lock_info_for_unlocked_object(self):
         response = self.api_session.get("/@lock")

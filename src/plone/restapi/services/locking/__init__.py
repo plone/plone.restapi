@@ -1,9 +1,11 @@
 """Locking"""
 
+from AccessControl import getSecurityManager
 from datetime import datetime
 from datetime import timezone
 from plone import api
 from plone.locking.interfaces import ILockable
+from Products.CMFCore.permissions import ModifyPortalContent
 
 
 def creator_name(userid):
@@ -33,7 +35,11 @@ def lock_info(obj):
     """Returns lock information about the given object."""
     lockable = ILockable(obj, None)
     if lockable is not None:
-        info = {"locked": lockable.locked(), "stealable": lockable.stealable()}
+        info = {
+            "locked": lockable.locked(),
+            "stealable": lockable.stealable()
+            and bool(getSecurityManager().checkPermission(ModifyPortalContent, obj)),
+        }
         lock_info = lockable.lock_info()
         if len(lock_info) > 0:
             creator = lock_info[0]["creator"]
