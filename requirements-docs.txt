@@ -1,4 +1,4 @@
-linkify-it-py
+linkify-it-py<3
 myst-parser
 plone-sphinx-theme<2
 sphinx-autobuild
