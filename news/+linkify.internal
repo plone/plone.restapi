@@ -1,0 +1,1 @@
+Pin `linkify-it-py<3` for the documentation build: version 3.0.0 no longer works with markdown-it-py. @jladage
