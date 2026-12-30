@@ -207,6 +207,44 @@ class TestUsersEndpoint(unittest.TestCase):
         content = b'id,username,fullname,email,roles,groups\r\nadmin,admin,,,Manager,AuthenticatedUsers\r\nnoam,noam,Noam Avram Chomsky,noam.chomsky@example.com,Member,AuthenticatedUsers\r\notheruser,otheruser,Other user,otheruser@example.com,"Member, Reviewer","AuthenticatedUsers, Reviewers"\r\ntest_user_1_,test-user,,,Manager,AuthenticatedUsers\r\n'
         self.assertEqual(resp.content, content)
 
+    def set_many_users(self):
+        getUtility(IRegistry)["plone.many_users"] = True
+        transaction.commit()
+
+    def test_list_users_with_many_users(self):
+        self.set_many_users()
+        response = self.api_session.get("/@users")
+        self.assertEqual(200, response.status_code)
+        self.assertEqual([], response.json()["items"])
+        self.assertEqual(0, response.json()["items_total"])
+
+        response = self.api_session.get("/@users?limit=10")
+        self.assertEqual(200, response.status_code)
+        self.assertEqual([], response.json()["items"])
+
+    def test_list_users_via_csv_with_many_users(self):
+        self.set_many_users()
+        resp = self.api_session.get("/@users", headers={"Accept": "text/csv"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp.content, b"id,username,fullname,email,roles,groups\r\n")
+
+    def test_search_users_with_many_users(self):
+        self.set_many_users()
+        response = self.api_session.get("/@users?search=noam")
+        self.assertEqual(200, response.status_code)
+        user_ids = [user["id"] for user in response.json()["items"]]
+        self.assertEqual(["noam"], user_ids)
+
+        response = self.api_session.get("/@users?query=noa")
+        self.assertEqual(200, response.status_code)
+        user_ids = [user["id"] for user in response.json()["items"]]
+        self.assertEqual(["noam"], user_ids)
+
+        response = self.api_session.get("/@users?groups-filter:list=Reviewers")
+        self.assertEqual(200, response.status_code)
+        user_ids = [user["id"] for user in response.json()["items"]]
+        self.assertEqual(["otheruser"], user_ids)
+
     def test_add_user(self):
         response = self.api_session.post(
             "/@users",
