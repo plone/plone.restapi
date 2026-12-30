@@ -16,18 +16,12 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
     "Framework :: Plone",
-    "Framework :: Plone :: 5.2",
-    "Framework :: Plone :: 6.0",
-    "Framework :: Plone :: 6.1",
     "Framework :: Plone :: 6.2",
     "Framework :: Plone :: Core",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -37,7 +31,7 @@ classifiers = [
 ]
 license = "GPL-2.0-only"
 dynamic = ["readme"]
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 authors = [
     {name = "Timo Stollenwerk (kitconcept GmbH)",email = "tisto@plone.org"},
 ]
@@ -46,14 +40,14 @@ maintainers = [
 ]
 dependencies = [
     "Products.CMFCore",
-    "Products.CMFPlone",
-    "PyJWT",
+    "Products.CMFPlone>=6.2",
+    "PyJWT>=1.7.0",
     "Zope",
     "packaging",
     "plone.api",
     "plone.app.layout",
     "plone.rest",
-    "plone.schema",
+    "plone.schema>=1.2.1",
     "python-dateutil",
     "pytz",
 ]
@@ -84,6 +78,7 @@ test = [
     "plone.app.robotframework",
     "plone.app.testing",
     "plone.app.upgrade",
+    "plone.rest>=3.0.1",
     "plone.testing",
     "requests",
 ]
@@ -155,7 +150,7 @@ profile = "plone"
 ##
 
 [tool.black]
-target-version = ["py38"]
+target-version = ["py311"]
 
 ##
 # Add extra configuration options in .meta.toml:

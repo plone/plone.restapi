@@ -26,8 +26,8 @@ prime_robotframework = false
 test_environment_variables = """
     zope_i18n_compile_mo_files=True
 """
-test_matrix = {"6.2" = ["*"], "6.1" = ["*"], "6.0" = ["*"], "5.2" = ["3.8"]}
-constraints_files = {"6.2" = "https://dist.plone.org/release/6.2-dev/constraints.txt", "6.1" = "https://dist.plone.org/release/6.1-dev/constraints.txt", "6.0" = "https://dist.plone.org/release/6.0-dev/constraints.txt", "5.2" = "constraints-5.2.txt"}
+test_matrix = {"6.2" = ["*"]}
+constraints_files = {"6.2" = "https://dist.plone.org/release/6.2-dev/constraints.txt"}
 
 [flake8]
 extra_lines = """

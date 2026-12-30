@@ -12,7 +12,7 @@ repos:
     rev: v3.22.0
     hooks:
     -   id: pyupgrade
-        args: [--py38-plus]
+        args: [--py311-plus]
 -   repo: https://github.com/pycqa/isort
     rev: 10.0.0b2
     hooks:
