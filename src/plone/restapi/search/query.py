@@ -45,7 +45,7 @@ from Products.PluginIndexes.KeywordIndex.KeywordIndex import KeywordIndex
 from Products.PluginIndexes.UUIDIndex.UUIDIndex import UUIDIndex
 from Products.ZCTextIndex.ZCTextIndex import ZCTextIndex
 from zope.component import adapter
-from zope.component import getMultiAdapter
+from zope.component import queryMultiAdapter
 from zope.interface import implementer
 from zope.interface import Interface
 
@@ -94,7 +94,13 @@ class ZCatalogCompatibleQueryAdapter:
 
     def parse_query_param(self, idx_name, idx_query):
         _type = self.global_query_params[idx_name]
-        return _type(idx_query)
+        try:
+            return _type(idx_query)
+        except (TypeError, ValueError):
+            raise QueryParsingError(
+                "Query value %r for %s must be of type %r"
+                % (idx_query, idx_name, _type)
+            )
 
     def parse_multiple_types_param(self, idx_name, idx_query):
         """these indexes can contain single str values or a list of strings"""
@@ -125,7 +131,8 @@ class ZCatalogCompatibleQueryAdapter:
                 log.warning("No such index: %r" % idx_name)
                 continue
 
-            query_opts_parser = getMultiAdapter(
+            # Indexes without a parser, like the GopipIndex, get the query as is.
+            query_opts_parser = queryMultiAdapter(
                 (index, self.context, self.request), IIndexQueryParser
             )
 

@@ -125,7 +125,11 @@ class DefaultJSONSummarySerializer:
         additional_metadata_fields = query.get("metadata_fields", [])
         if not isinstance(additional_metadata_fields, list):
             additional_metadata_fields = [additional_metadata_fields]
-        additional_metadata_fields = set(additional_metadata_fields)
+        # Field names that are not strings, like a list in a JSON body,
+        # are no metadata fields.
+        additional_metadata_fields = {
+            field for field in additional_metadata_fields if isinstance(field, str)
+        }
         if not additional_metadata_fields:
             return self.default_metadata_fields
 

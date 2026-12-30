@@ -1,4 +1,12 @@
 from functools import reduce
+from plone.restapi.exceptions import QueryParsingError
+from Products.ZCatalog.Catalog import CatalogError
+from Products.ZCTextIndex.ParseTree import ParseError
+
+# Errors for a query the catalog cannot use, for example a value that is not
+# a date for a date index, or an index option the index does not know.
+# The search services answer them with a 400 Bad Request.
+QUERY_ERRORS = (CatalogError, ParseError, QueryParsingError, ValueError)
 
 
 def unflatten_dotted_dict(dct):
