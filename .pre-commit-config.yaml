@@ -3,7 +3,9 @@
 # See the inline comments on how to expand/tweak this configuration file
 ci:
     autofix_prs: false
-    autoupdate_schedule: monthly
+    # The auto-update workflow brings the updates via plone.meta;
+    # pre-commit.ci cannot turn autoupdate off, quarterly is the least often.
+    autoupdate_schedule: quarterly
 
 repos:
 -   repo: https://github.com/asottile/pyupgrade

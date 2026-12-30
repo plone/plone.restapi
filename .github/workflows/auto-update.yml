@@ -1,0 +1,33 @@
+# Generated from:
+# https://github.com/plone/meta/tree/2.x/src/plone/meta/default
+# See the inline comments on how to expand/tweak this configuration file
+name: Auto-update
+permissions: {}
+
+on:
+  schedule:
+    # Every Saturday at 10:38 UTC; the time comes from the repository name,
+    # so the repositories do not all run at once.
+    - cron: "38 10 * * 6"
+  workflow_dispatch:
+
+# A run started by hand must not overlap the scheduled one.
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
+jobs:
+  auto-update:
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
+    uses: plone/meta/.github/workflows/auto-update.yml@2.x
+
+##
+# This workflow opens a pull request when a new plone.meta release
+# changes the configuration files.  To disable it, add in .meta.toml:
+# [github]
+# auto_config_package = false
+##
