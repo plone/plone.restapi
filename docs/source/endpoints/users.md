@@ -28,6 +28,9 @@ The server will respond with a list of all users in the portal:
 :language: http
 ```
 
+When the {guilabel}`Many users?` option is enabled in the {guilabel}`Users and Groups` control panel, the list of all users is empty, also as CSV.
+Search or filter for users to get results, as in Classic UI.
+
 This only works for Manager users.
 Anonymous users, or logged-in users without Manager rights, are not allowed to list users.
 This is the example as an anonymous user:

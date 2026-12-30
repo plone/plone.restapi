@@ -7,6 +7,7 @@ from plone.namedfile.browser import ALLOWED_INLINE_MIMETYPES
 from plone.namedfile.browser import DISALLOWED_INLINE_MIMETYPES
 from plone.namedfile.browser import USE_DENYLIST
 from plone.namedfile.utils import stream_data
+from plone.registry.interfaces import IRegistry
 from plone.restapi.deserializer import parse_int
 from plone.restapi.interfaces import ISerializeToJson
 from plone.restapi.permissions import PloneManageUsers
@@ -25,6 +26,7 @@ from zExceptions import BadRequest
 from zExceptions import NotFound
 from zExceptions import Unauthorized
 from zope.component import getMultiAdapter
+from zope.component import getUtility
 from zope.component import queryMultiAdapter
 from zope.component.hooks import getSite
 from zope.interface import implementer
@@ -135,6 +137,14 @@ class UsersGet(Service):
 
         return principals
 
+    @property
+    def _many_users(self):
+        """True when the site has too many users to list them all.
+
+        This is the "Many users" option in the Users and Groups settings.
+        """
+        return getUtility(IRegistry).get("plone.many_users", False)
+
     def _get_users(self, **kw):
         results = {user["userid"] for user in self.acl_users.searchUsers(**kw)}
         users = (self.portal_membership.getMemberById(userid) for userid in results)
@@ -176,6 +186,9 @@ class UsersGet(Service):
         """
         if search_term:
             users = self._user_search_results()
+        elif not query and not groups_filter and self._many_users:
+            # Nothing to filter on: this would list all users.
+            return []
         else:
             kw = {}
             if query:
@@ -248,7 +261,9 @@ class UsersGet(Service):
             # Someone is asking for all users, check if they are authorized
             if self.has_permission_to_enumerate():
                 items = []
-                for user in self._get_users():
+                # With many users, only a search shows users, as in Classic UI.
+                users = [] if self._many_users else self._get_users()
+                for user in users:
                     serializer = queryMultiAdapter(
                         (user, self.request), ISerializeToJson
                     )
