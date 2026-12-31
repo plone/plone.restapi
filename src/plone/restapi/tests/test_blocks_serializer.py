@@ -7,6 +7,7 @@ from plone.namedfile.file import NamedBlobImage
 from plone.restapi.behaviors import IBlocks
 from plone.restapi.interfaces import IBlockFieldSerializationTransformer
 from plone.restapi.interfaces import IFieldSerializer
+from plone.restapi.serializer.blocks import url_to_brain
 from plone.restapi.testing import PLONE_RESTAPI_DX_INTEGRATION_TESTING
 from plone.uuid.interfaces import IUUID
 from Products.CMFCore.utils import getToolByName
@@ -622,6 +623,14 @@ class TestBlocksSerializer(unittest.TestCase):
         self.assertEqual(block["description"], "Custom description")
         href = block["href"][0]
         self.assertEqual(href["@id"], doc.absolute_url())
+
+    def test_url_to_brain_with_absolute_url_in_site(self):
+        doc = self.portal.doc1
+        brain = url_to_brain(doc.absolute_url())
+        self.assertEqual(brain.UID, doc.UID())
+
+    def test_url_to_brain_with_absolute_url_outside_site(self):
+        self.assertIsNone(url_to_brain("https://example.org/doc1"))
 
     def test_teaser_block_serializer_legacy(self):
         # no "overwrite" key -> default to True
