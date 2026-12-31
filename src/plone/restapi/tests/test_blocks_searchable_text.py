@@ -363,3 +363,38 @@ class TestSearchTextInBlocks(unittest.TestCase):
 
         brain = results[0]
         self.assertEqual(brain.Title, "A document")
+
+    def _searchable_text(self, searchable_text):
+        from plone.indexer.interfaces import IIndexableObject
+        from zope.component import queryMultiAdapter
+
+        self.doc.blocks = {
+            "uuid1": {"@type": "custom_type", "searchableText": searchable_text}
+        }
+        self.doc.blocks_layout = {"items": ["uuid1"]}
+        wrapper = queryMultiAdapter(
+            (self.doc, self.portal.portal_catalog), IIndexableObject
+        )
+        return wrapper.SearchableText
+
+    def test_searchableText_holding_html_is_indexed_as_its_words(self):
+        text = self._searchable_text(
+            '<div data-field="title" class="lead">Annual report</div>'
+            "<p>Our findings &amp; outcomes</p>"
+        )
+        self.assertIn("Annual report Our findings & outcomes", text)
+        for markup in ("<div", "data-field", "lead", "&amp;"):
+            self.assertNotIn(markup, text)
+
+    def test_inline_markup_stays_inside_its_word(self):
+        # A block element or a line break parts words; any other element runs
+        # on with the text around it.
+        text = self._searchable_text(
+            "<p>un<u>believ</u>able H<sub>2</sub>O re<a href='/x'>ad</a></p>"
+            "<ul><li>one</li><li>two</li></ul>line<br>break"
+        )
+        self.assertIn("unbelievable H2O read one two line break", text)
+
+    def test_plain_searchableText_is_indexed_as_it_is(self):
+        text = self._searchable_text("Plain words, a < b & c")
+        self.assertIn("Plain words, a < b & c", text)

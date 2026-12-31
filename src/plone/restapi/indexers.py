@@ -1,3 +1,4 @@
+from html.parser import HTMLParser
 from plone.app.contenttypes.indexers import SearchableText
 from plone.indexer.decorator import indexer
 from plone.restapi import HAS_PLONE_6
@@ -11,6 +12,8 @@ from zope.component import queryMultiAdapter
 from zope.globalrequest import getRequest
 from zope.interface import implementer
 from zope.publisher.interfaces.browser import IBrowserRequest
+
+import re
 
 
 @implementer(IBlockSearchableText)
@@ -100,6 +103,82 @@ class PlateTextIndexer:
         return ""
 
 
+# Markup: a tag, an end tag, a comment or a doctype.
+MARKUP = re.compile(r"<[a-zA-Z/!]")
+
+# The elements that part words: HTML's block-level elements, and br.
+WORD_BREAKS = frozenset(
+    {
+        "address",
+        "article",
+        "aside",
+        "blockquote",
+        "br",
+        "dd",
+        "details",
+        "div",
+        "dl",
+        "dt",
+        "figcaption",
+        "figure",
+        "footer",
+        "form",
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6",
+        "header",
+        "hr",
+        "li",
+        "main",
+        "nav",
+        "ol",
+        "p",
+        "pre",
+        "section",
+        "summary",
+        "table",
+        "tbody",
+        "td",
+        "tfoot",
+        "th",
+        "thead",
+        "tr",
+        "ul",
+    }
+)
+
+
+class _HTMLText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in WORD_BREAKS:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in WORD_BREAKS:
+            self.parts.append(" ")
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+
+def html_to_words(html: str) -> str:
+    """The words of `html`, as a person reads them: a block element or a line
+    break parts words, any other element runs on with the text around it (so
+    a bold syllable or a link stays inside its word), entities are decoded,
+    and tags and attributes are not words."""
+    parser = _HTMLText()
+    parser.feed(html)
+    parser.close()
+    return " ".join("".join(parser.parts).split())
+
+
 def extract_text(block, obj, request):
     """Extract text information from a block.
 
@@ -122,8 +201,11 @@ def extract_text(block, obj, request):
     # searchable info in a block
     searchableText = block.get("searchableText", "")
     if searchableText:
-        # TODO: should we evaluate in some way this value? maybe passing
-        # it into html/plain text transformer?
+        # A block may store its searchable text as HTML (for example, marking
+        # each field, so the same value can be translated): its words are
+        # indexed, not its tags or attributes. Plain text is indexed as it is.
+        if MARKUP.search(searchableText):
+            return html_to_words(searchableText)
         return searchableText
     # Use server side adapters to extract the text data
     adapter = queryMultiAdapter((obj, request), IBlockSearchableText, name=block_type)
