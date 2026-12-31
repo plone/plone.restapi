@@ -28,6 +28,7 @@ The following is a list of components that support expansion.
 -   {doc}`navroot <../endpoints/navroot>`
 -   {doc}`translations <../endpoints/translations>`
 -   {doc}`types <../endpoints/types>`
+-   {doc}`userroles <../endpoints/userroles>`
 -   {doc}`workflow <../endpoints/workflow>`
 
 You can also get the list expandable components by inspecting the `@components` attribute in the response of any content `GET` request, as shown in the following example.
@@ -52,6 +53,9 @@ Authorization: Basic YWRtaW46c2VjcmV0
     },
     {
       "@id": "http://localhost:55001/plone/front-page/@types"
+    },
+    {
+      "@id": "http://localhost:55001/plone/front-page/@userroles"
     },
     {
       "@id": "http://localhost:55001/plone/front-page/@workflow"

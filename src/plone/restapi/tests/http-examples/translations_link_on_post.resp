@@ -28,6 +28,9 @@ Location: http://localhost:55001/plone/de/mydocument
         "types": {
             "@id": "http://localhost:55001/plone/de/mydocument/@types"
         },
+        "userroles": {
+            "@id": "http://localhost:55001/plone/de/mydocument/@userroles"
+        },
         "workflow": {
             "@id": "http://localhost:55001/plone/de/mydocument/@workflow"
         }
